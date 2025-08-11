@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ArcadeX — Demo Casino Frontend (Original UI)</title>
+<meta name="description" content="ArcadeX demo — original crypto casino style UI (no copyrighted assets). Demo only."/>
+<style>
+  :root{
+    --bg:#0f1724; --card:#0b1220; --accent:#7c3aed; --muted:#9aa4b2; --glass: rgba(255,255,255,0.04);
+    --glass-2: rgba(255,255,255,0.02);
+    --radius:14px; --mm:16px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg,#071226 0%, #07162b 40%, #031024 100%);
+    color:#e6eef8;
+    -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  }
+  header{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 24px; gap:12px;
+    position:sticky; top:0; z-index:40;
+    backdrop-filter: blur(6px);
+    background: linear-gradient(180deg, rgba(8,12,20,0.6), rgba(8,12,20,0.25));
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:44px;height:44px;border-radius:10px;
+    background: linear-gradient(135deg,var(--accent), #2dd4bf);
+    display:flex;align-items:center;justify-content:center;font-weight:700;color:#021;
+    box-shadow: 0 6px 20px rgba(124,58,237,0.18);
+    font-family:monospace;
+  }
+  nav{display:flex;gap:12px;align-items:center}
+  nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:10px;font-size:14px}
+  nav a:hover{color:#fff;background:var(--glass)}
+  .account{
+    display:flex;gap:10px;align-items:center;
+    background:var(--glass); padding:8px 12px; border-radius:12px;
+    border:1px solid rgba(255,255,255,0.03);
+  }
+  .balance{font-weight:700}
+  main{padding:28px}
+  .hero{
+    display:flex;gap:20px;flex-wrap:wrap;align-items:center;
+    margin-bottom:24px;
+  }
+  .hero-left{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:var(--radius); padding:28px; width:min(740px,100%); flex:1;
+    box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+  .hero h1{margin:0 0 6px;font-size:28px;letter-spacing:-0.5px}
+  .hero p{margin:0 0 18px;color:var(--muted);line-height:1.45}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{padding:10px 16px;border-radius:12px;border:0;cursor:pointer;font-weight:700}
+  .btn-primary{background:linear-gradient(90deg,var(--accent),#34d399);color:#021;box-shadow:0 8px 30px rgba(124,58,237,0.12)}
+  .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+  .hero-right{
+    width:320px; min-width:260px; max-height:360px;
+    padding:18px;border-radius:12px;background:var(--glass-2);
+    border:1px solid rgba(255,255,255,0.02);
+    display:flex;flex-direction:column;gap:12px;align-items:stretch;
+  }
+  .panel-title{font-size:13px;color:var(--muted);display:flex;justify-content:space-between}
+  .balance-large{font-size:20px;font-weight:800;color:#fff}
+  .small-note{font-size:13px;color:var(--muted)}
+  .games-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+    gap:14px;margin-top:18px;
+  }
+  .game-card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.05));
+    border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.03);
+    display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .16s ease, box-shadow .16s;
+  }
+  .game-card:hover{ transform: translateY(-6px); box-shadow: 0 18px 40px rgba(2,6,23,0.6) }
+  .game-art{height:96px;border-radius:8px;background:linear-gradient(135deg,#0ea5a4,#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:800;color:#021}
+  .game-meta{display:flex;justify-content:space-between;align-items:center}
+  .tag{font-size:12px;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.04);color:var(--muted)}
+  .footer{
+    margin-top:28px;padding:18px;border-radius:12px;background:transparent;color:var(--muted);font-size:13px;text-align:center;
+  }
+  /* modal */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.6);display:none;align-items:center;justify-content:center;z-index:60}
+  .modal{width:min(920px,96%);max-height:86vh;overflow:auto;background:linear-gradient(180deg,#061226,#07142a);border-radius:14px;padding:18px;border:1px solid rgba(255,255,255,0.03)}
+  .modal h2{margin:0 0 12px}
+  .demo-play{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .input{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#fff}
+  .log{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);height:140px;overflow:auto;font-size:13px;color:var(--muted)}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px}
+  /* responsive */
+  @media (max-width:880px){
+    .hero{flex-direction:column}
+    .hero-right{width:100%}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true">AX</div>
+    <div>
+      <div style="font-weight:800">ArcadeX</div>
+      <div style="font-size:12px;color:var(--muted)">Demo — original UI</div>
+    </div>
+  </div>
+
+  <nav aria-label="Main navigation">
+    <a href="#" onclick="event.preventDefault()">Games</a>
+    <a href="#" onclick="event.preventDefault()">Provably-fair</a>
+    <a href="#" onclick="event.preventDefault()">Support</a>
+    <a href="#" onclick="event.preventDefault()" style="display:none">Responsible Gambling</a>
+  </nav>
+
+  <div class="account" role="region" aria-label="Account">
+    <div style="text-align:right">
+      <div style="font-size:12px;color:var(--muted)">Demo Balance</div>
+      <div class="balance balance-large" id="balance">0.500 BTC</div>
+    </div>
+    <button class="btn btn-primary" id="connectBtn">Connect</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-left">
+      <h1 id="hero-title">Play demo games — UI prototype</h1>
+      <p>Original interface inspired by modern crypto casino layouts. This is a frontend-only demo. No real bets, no real money. Try the built-in demo games below to see UI and UX behavior.</p>
+
+      <div class="cta-row">
+        <button class="btn btn-primary" id="playNow">Play Demo Game</button>
+        <button class="btn btn-ghost" id="learnMore">How provably-fair works</button>
+      </div>
+
+      <div class="games-grid" style="margin-top:18px">
+        <!-- cards generated by JS -->
+      </div>
+    </div>
+
+    <aside class="hero-right" aria-labelledby="account-panel">
+      <div class="panel-title"><span id="account-panel">Account</span><span class="small-note">Demo</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="small-note">Wallet</div>
+            <div style="font-weight:700">0xDEMO…FFFF</div>
+          </div>
+          <div style="text-align:right">
+            <div class="small-note">Level</div>
+            <div style="font-weight:800">Bronze</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary" onclick="openDemo('crash')">Crash</button>
+          <button class="btn btn-primary" onclick="openDemo('dice')">Dice</button>
+          <button class="btn btn-ghost" onclick="openDemo('slots')">Slots</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="panel-title"><span>Quick Stats</span><span class="tag">Demo</span></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <div style="flex:1;padding:10px;border-radius:10px;background:var(--glass);text-align:center">
+            <div style="font-size:18px;font-weight:800">12</div>
+            <div class="small-note">Wins</div>
+          </div>
+          <div style="flex:1;padding:10px;border-radius:10px;background:var(--glass);text-align:center">
+            <div style="font-size:18px;font-weight:800">4.2</div>
+            <div class="small-note">ROI</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:auto">
+        <div class="small-note">This is a **demo only**. Running a live gambling platform requires licensing, secure servers, audits, KYC, and compliance with local laws. See footer for notes.</div>
+      </div>
+    </aside>
+  </section>
+
+  <div class="footer">
+    Original design &copy; Demo. No affiliation with any existing operator. If you want a production-ready platform, I can provide a backend spec, RNG audit checklist, and licensing checklist — but I cannot help you accept real money without legal compliance.
+  </div>
+</main>
+
+<!-- Modal / Demo play -->
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="modal" role="document" aria-labelledby="modalTitle">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 id="modalTitle">Demo Game</h2>
+      <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+    </div>
+
+    <div id="modalBody">
+      <p class="hint">Choose a demo game and try a simulated bet. This is client-side only and does not handle real funds.</p>
+
+      <div style="margin-top:12px">
+        <label class="small-note">Game</label>
+        <select id="demoGame" class="input" style="width:220px;margin-top:6px">
+          <option value="crash">Crash (simple)</option>
+          <option value="dice">Dice (roll under)</option>
+          <option value="slots">Slots (3-reel)</option>
+        </select>
+      </div>
+
+      <div style="margin-top:12px">
+        <label class="small-note">Bet amount (demo BTC)</label>
+        <input id="betAmount" class="input" type="number" step="0.001" value="0.010" style="width:160px;margin-top:6px"/>
+      </div>
+
+      <div style="margin-top:12px" class="demo-play">
+        <button class="btn btn-primary" id="spinBtn">Spin / Bet</button>
+        <div class="small-note">Balance: <span id="miniBalance">0.500</span> BTC</div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div class="log" id="playLog" aria-live="polite"></div>
+      </div>
+
+      <div class="hint" style="margin-top:10px">
+        Built-in deterministic demo RNG: not secure, for demo only. For production you'd implement server-side RNG, audits, and provably-fair proofs.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // -------------------------
+  // Simple demo site logic
+  // -------------------------
+  const gamesList = [
+    { id:'crash', name:'Crash', desc:'Cash out before the multiplier crashes.', tag:'Fast' },
+    { id:'dice', name:'Dice', desc:'Roll under a target for payout.', tag:'Classic' },
+    { id:'slots', name:'Slots', desc:'3 reel demo slot machine.', tag:'Luck' },
+    { id:'mines', name:'Mines', desc:'Safe tiles, sweep to win (demo).', tag:'Strategy' },
+    { id:'roulette', name:'Roulette', desc:'Single-zero demo wheel.', tag:'Table' },
+    { id:'plinko', name:'Plinko', desc:'Ball bouncing demo.', tag:'Arcade' }
+  ];
+
+  const grid = document.querySelector('.games-grid');
+  for(const g of gamesList){
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.tabIndex = 0;
+    card.innerHTML = `
+      <div class="game-art" aria-hidden="true">${g.name.slice(0,2).toUpperCase()}</div>
+      <div style="display:flex;justify-content:space-between;align-items:start">
+        <div style="max-width:70%">
+          <div style="font-weight:800">${g.name}</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px">${g.desc}</div>
+        </div>
+        <div class="tag">${g.tag}</div>
+      </div>
+    `;
+    card.addEventListener('click', ()=> openDemo(g.id));
+    grid.appendChild(card);
+  }
+
+  // balance (demo)
+  let demoBalance = 0.5; // BTC
+  function updateBalances(){
+    document.getElementById('balance').textContent = demoBalance.toFixed(3) + ' BTC';
+    document.getElementById('miniBalance').textContent = demoBalance.toFixed(3);
+  }
+  updateBalances();
+
+  // modal controls
+  const backdrop = document.getElementById('modalBackdrop');
+  function openModal(){ backdrop.style.display = 'flex'; backdrop.setAttribute('aria-hidden','false'); document.getElementById('playLog').textContent=''; }
+  function closeModal(){ backdrop.style.display = 'none'; backdrop.setAttribute('aria-hidden','true'); }
+
+  document.getElementById('playNow').addEventListener('click', ()=>{ openDemo('crash'); });
+  document.getElementById('learnMore').addEventListener('click', ()=>{ alert('Provably-fair: server reveals seed and hash; client checks result. For production, implement HMAC / server seed + client seed + nonce.'); });
+
+  function openDemo(gameId){
+    document.getElementById('demoGame').value = gameId;
+    openModal();
+  }
+
+  document.getElementById('spinBtn').addEventListener('click', demoPlay);
+
+  // deterministic "provably-checkable" demo RNG helper
+  // NOTE: This is purely for demo. For production, use crypto-secure server-side RNG and publish server seed hash.
+  function demoRng(seedStr){
+    // simple xorshift-ish hash to produce deterministic values per seedStr
+    let h = 2166136261 >>> 0;
+    for(let i=0;i<seedStr.length;i++){
+      h ^= seedStr.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    // generate 5 numbers
+    const out = [];
+    let x = h;
+    for(let i=0;i<5;i++){
+      x ^= x << 13; x = (x >>> 0); x ^= x >>> 17; x = (x >>> 0); x ^= x << 5; x = (x >>> 0);
+      out.push((x >>> 0) / 4294967295);
+    }
+    return out;
+  }
+
+  function appendLog(txt){
+    const el = document.getElementById('playLog');
+    const p = document.createElement('div'); p.textContent = txt;
+    el.prepend(p);
+  }
+
+  function demoPlay(){
+    const game = document.getElementById('demoGame').value;
+    let bet = parseFloat(document.getElementById('betAmount').value) || 0;
+    if (bet <= 0) { appendLog('Enter a valid bet'); return; }
+    if (bet > demoBalance) { appendLog('Insufficient demo balance'); return; }
+
+    // create simple seed from time + attempts
+    const seed = (Date.now() + Math.floor(Math.random()*100000)).toString(16);
+    const rnd = demoRng(seed);
+    if (game === 'crash'){
+      // multiplier between 1.00 and 10.00, biased to crash earlier
+      const r = Math.pow(rnd[0], 0.9) * 9 + 1;
+      const crashedAt = +(r).toFixed(2);
+      appendLog(`Crash result: crashed at ${crashedAt}x`);
+      // simple auto cashout at 1.75x for demo
+      const cashout = 1.75;
+      if (cashout < crashedAt){
+        const win = bet * (cashout - 1);
+        demoBalance += win;
+        appendLog(`Cashed out at ${cashout}x — you won ${win.toFixed(4)} BTC`);
+      } else {
+        demoBalance -= bet;
+        appendLog(`Crashed before cashout — you lost ${bet.toFixed(4)} BTC`);
+      }
+    } else if (game === 'dice'){
+      // roll 0-99.99, win if roll < target (client chooses 49 for demo)
+      const roll = Math.floor(rnd[0]*10000)/100;
+      const target = 49.00;
+      appendLog(`Dice roll: ${roll}`);
+      if (roll < target){
+        const payout = bet * (99 / target);
+        const win = payout - bet;
+        demoBalance += win;
+        appendLog(`You rolled under ${target}. Won ${win.toFixed(4)} BTC`);
+      } else {
+        demoBalance -= bet;
+        appendLog(`Lost ${bet.toFixed(4)} BTC`);
+      }
+    } else if (game === 'slots'){
+      // 3-reel 6-symbol simple slot
+      const symbols = ['A','B','C','D','E','7'];
+      const s = [
+        symbols[Math.floor(rnd[0]*symbols.length)],
+        symbols[Math.floor(rnd[1]*symbols.length)],
+        symbols[Math.floor(rnd[2]*symbols.length)]
+      ];
+      appendLog(`Slots: [${s.join(' | ')}]`);
+      const win = (() => {
+        if (s[0]===s[1] && s[1]===s[2]) {
+          // triple
+          return bet * (s[0]==='7' ? 20 : 5) - bet;
+        } else if (s[0]===s[1] || s[1]===s[2] || s[0]===s[2]) {
+          return bet * 0.5 - bet;
+        } else return -bet;
+      })();
+      demoBalance += win;
+      if (win>=0) appendLog(`You won ${win.toFixed(4)} BTC`);
+      else appendLog(`You lost ${(-win).toFixed(4)} BTC`);
+    }
+    updateBalances();
+  }
+
+  // connect button mock
+  document.getElementById('connectBtn').addEventListener('click', ()=>{
+    alert('This is a demo. No real wallet connection implemented.');
+  });
+
+  // close modal by clicking outside
+  backdrop.addEventListener('click', (e)=>{ if (e.target === backdrop) closeModal(); });
+
+</script>
+</body>
+</html>
